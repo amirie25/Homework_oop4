@@ -1,9 +1,9 @@
 package ro.emanuel.dao;
 
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import ro.emanuel.helper.DBHelper;
 import ro.emanuel.pojo.Pat;
@@ -11,20 +11,21 @@ import ro.emanuel.pojo.Pat;
 public class PatDAO {
 	
 	public static Pat getPatById(int id) throws ClassNotFoundException, SQLException {
-
-		Connection con = DBHelper.getConnection();
-
-		String q = "select * from tb1 where id = " + id;
-		Statement s = con.createStatement();
-		ResultSet rs = s.executeQuery(q);
-		boolean exists = rs.next();
-
-		if (exists == true) {
-			return new Pat(rs.getInt("id"), rs.getString("material"), rs.getString("type"));
-		}
-
-		return null;
-
+	    Connection con = DBHelper.getConnection();
+	    
+	    String q = "select * from tb1 where id = ?";
+	    PreparedStatement ps = con.prepareStatement(q);
+	    ps.setInt(1, id);
+	    ResultSet rs = ps.executeQuery();
+	    
+	    if (rs.next()) {
+	        return new Pat(rs.getInt("id"), rs.getString("material"), rs.getString("type"));
+	    }
+	    
+	    rs.close();
+	    ps.close();
+	    
+	    return null;
 	}
 
 }
